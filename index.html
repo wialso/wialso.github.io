@@ -118,7 +118,7 @@ footer p{margin:0 0 6px}
 <script>
 (function(){
  // model 3D baru dimuat saat tombol diketuk; gambar diam tetap tampil bila gagal
- var VIEW={is7:{yaw:-0.55,pit:0.2,dist:960},m100:{yaw:-0.5,pit:0.2,dist:650}};
+ var VIEW={is7:{yaw:-0.55,pit:0.2,dist:960},m100:{yaw:-0.5,pit:0.2,dist:470}};
  var loaded={};
  function load(src){return loaded[src]||(loaded[src]=new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);}));}
  document.querySelectorAll('.b3d').forEach(function(btn){
