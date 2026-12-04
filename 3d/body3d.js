@@ -233,10 +233,12 @@ function m100Items(opt){const K=M100K,o=opt||{},it=[];
   const ld=o.leds||{};for(const k in K.led)if(ld[k])it.push({t:'dot',x:K.led[k][0],y:K.led[k][1],r:.6,c:SEGON});
   return it;}
 const M100X=[];
-function m100Spec(base){return {image:base+'m100-front.webp',logo:base+'ls_electric.svg',
-  side:{image:base+'m100-label.webp',z:-22,y:-8,w:27.6,h:57.6,xmin:40},
+/* nomor versi aset: ganti setiap update supaya browser tidak memakai file lama */
+const AV='?v=20261204c';
+function m100Spec(base){return {image:base+'m100-front.webp'+AV,logo:base+'ls_electric.svg'+AV,
+  side:{image:base+'m100-label.webp'+AV,z:-22,y:-8,w:27.6,h:57.6,xmin:40},
   rect:{x:-42.6,y:71.6,w:85.2,h:153.2},ppm:16,zmin:50,nz:[.7,.9],knob:{x:20,y:25.8,g:2},
-  col:{0:[.985,.97,.93],1:[.11,.112,.12],2:[.985,.975,.945],6:[.1,.1,.11]},spec:{0:[.06,16,0],1:[.35,70,0],2:[.1,24,0]},
+  col:{0:[.985,.97,.93],1:[.11,.112,.12],2:[.985,.975,.945],6:[.36,.36,.35],5:[.16,.165,.17]},spec:{0:[.06,16,0],1:[.35,70,0],2:[.1,24,0]},
   items:[...m100Items({ghost:1}),{t:'logo',x:1.3,y:-73.3,w:10.2,c:'#34373a'}]}}
 const M100=m100Spec('img/');
 

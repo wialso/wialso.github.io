@@ -74,7 +74,7 @@ footer p{margin:0 0 6px}
  <div class="grid">
   <article class="card main" id="m100">
    <div class="fig">
-    <img src="img/m100.webp" width="560" height="720" alt="Inverter LS Electric M100, tampak miring">
+    <img src="img/m100.webp?v=20261204c" width="560" height="720" alt="Inverter LS Electric M100, tampak miring">
     <span class="hint">Geser untuk memutar</span>
     <button class="b3d" type="button" data-model="m100">Lihat 3D</button>
    </div>
@@ -89,7 +89,7 @@ footer p{margin:0 0 6px}
 
   <article class="card main" id="is7">
    <div class="fig">
-    <img src="img/is7.webp" width="560" height="720" alt="Inverter LS Electric SV-iS7, tampak miring">
+    <img src="img/is7.webp?v=20261204c" width="560" height="720" alt="Inverter LS Electric SV-iS7, tampak miring">
     <span class="hint">Geser untuk memutar</span>
     <button class="b3d" type="button" data-model="is7">Lihat 3D</button>
    </div>
@@ -129,7 +129,7 @@ footer p{margin:0 0 6px}
      btn.textContent=on?'Gambar':'Lihat 3D';if(on){viewer.v.reset();}return;}
    if(!window.WebGLRenderingContext||!window.DecompressionStream){btn.textContent='3D tidak didukung';btn.disabled=true;return;}
    btn.disabled=true;btn.textContent='Memuat…';
-   load('3d/body3d.js').then(function(){return load('3d/'+key+'-body.js');}).then(function(){
+   load('3d/body3d.js?v=20261204c').then(function(){return load('3d/'+key+'-body.js?v=20261204c');}).then(function(){
      var cv=document.createElement('canvas');fig.insertBefore(cv,fig.firstChild);
      var o=VIEW[key];
      return Body3D.mount(cv,{data:BODY3D[key],decal:Body3D.decals[key],yaw:o.yaw,pit:o.pit,dist:o.dist}).then(function(v){
