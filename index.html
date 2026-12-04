@@ -72,6 +72,21 @@ footer p{margin:0 0 6px}
  <p class="lead">Simulasi keypad dan pengoperasian inverter di browser, untuk edukasi dan pelatihan. Pilih seri:</p>
 
  <div class="grid">
+  <article class="card main" id="m100">
+   <div class="fig">
+    <img src="img/m100.webp" width="560" height="720" alt="Inverter LS Electric M100, tampak miring">
+    <span class="hint">Geser untuk memutar</span>
+    <button class="b3d" type="button" data-model="m100">Lihat 3D</button>
+   </div>
+   <div class="body">
+    <h2 class="name">M100</h2>
+    <p class="spec">1 fasa 200 V: 0,1–2,2 kW</p>
+    <p class="spec">Keypad LED 7 segmen dan volume</p>
+    <p class="spec">Standard dan Advanced I/O</p>
+    <div class="go"><a href="https://wialso.github.io/simulator-m100/">Buka simulator M100</a></div>
+   </div>
+  </article>
+
   <article class="card main" id="is7">
    <div class="fig">
     <img src="img/is7.webp" width="560" height="720" alt="Inverter LS Electric SV-iS7, tampak miring">
@@ -86,8 +101,6 @@ footer p{margin:0 0 6px}
    </div>
   </article>
 
-  <article class="card soon"><div class="fig"><div class="ph"></div></div>
-   <div class="body"><h2 class="name">M100</h2><span class="tag">Dalam pembuatan</span></div></article>
   <article class="card soon"><div class="fig"><div class="ph"></div></div>
    <div class="body"><h2 class="name">G100</h2><span class="tag">Dalam pembuatan</span></div></article>
   <article class="card soon"><div class="fig"><div class="ph"></div></div>
@@ -105,7 +118,7 @@ footer p{margin:0 0 6px}
 <script>
 (function(){
  // model 3D baru dimuat saat tombol diketuk; gambar diam tetap tampil bila gagal
- var VIEW={is7:{yaw:-0.55,pit:0.2,dist:960}};
+ var VIEW={is7:{yaw:-0.55,pit:0.2,dist:960},m100:{yaw:-0.5,pit:0.2,dist:650}};
  var loaded={};
  function load(src){return loaded[src]||(loaded[src]=new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);}));}
  document.querySelectorAll('.b3d').forEach(function(btn){
