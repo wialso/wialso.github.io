@@ -44,6 +44,7 @@ const DX=-75,DY=142,DW=150,DH=284,PPM=7;
 async function decal(spec){
   const c=document.createElement('canvas');c.width=DW*PPM;c.height=DH*PPM;
   const g=c.getContext('2d');g.scale(PPM,PPM);g.translate(-DX,DY);g.scale(1,-1); // koordinat mm, y ke atas
+  try{await Promise.race([Promise.all(['700 10px "IBM Plex Sans"','600 10px "IBM Plex Sans"','10px VT323'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   let ls=null,sw=null;
   try{const t=await (await fetch(spec.logo)).text();const d=new DOMParser().parseFromString(t,'image/svg+xml');
     ls=new Path2D(d.getElementById('logo-ls').getAttribute('d'));sw=new Path2D(d.getElementById('panah-merah').getAttribute('d'));}catch(e){}
@@ -54,6 +55,9 @@ async function decal(spec){
     if(it.t==='rect'){g.fillStyle=it.c;g.beginPath();g.roundRect?g.roundRect(it.x,it.y,it.w,it.h,it.r||0):g.rect(it.x,it.y,it.w,it.h);g.fill();}
     else if(it.t==='text')txt(it.s,it.x,it.y,it.h,it.c,it.r,it.wt,it.al,it.ff);
     else if(it.t==='logo')logo(it.x,it.y,it.w,it.c);
+    else if(it.t==='lcdtop'){g.save();g.translate(it.x,it.y);g.scale(1,-1);g.font=it.h+'px '+it.ff;g.fillStyle=g.strokeStyle=it.c;g.textBaseline='middle';g.textAlign='left';
+      let x=0;const put=(t,box)=>{const w=g.measureText(t).width;if(box){g.fillRect(x-.25,-it.h*.42,w+.5,it.h*.84);g.fillStyle=it.bg;g.fillText(t,x,0);g.fillStyle=it.c;}else g.fillText(t,x,0);x+=w;};
+      for(const [t,b] of it.parts)put(t,b);g.restore();}
     else if(it.t==='dpad'){const r=it.r;const gr=g.createRadialGradient(it.x-r*.3,it.y+r*.3,1,it.x,it.y,r);gr.addColorStop(0,'#eef0f2');gr.addColorStop(1,'#9ea3a8');
       g.fillStyle=gr;g.beginPath();g.arc(it.x,it.y,r,0,7);g.fill();g.strokeStyle='#7d8287';g.lineWidth=.35;
       g.beginPath();g.arc(it.x,it.y,r*.42,0,7);g.stroke();
@@ -65,7 +69,7 @@ async function decal(spec){
 const VS=`attribute vec3 p;attribute vec3 n;attribute float gi;uniform mat4 M,PV;varying vec3 vn,vw;varying float vg;
 void main(){vec4 w=M*vec4(p,1.);vw=p;vn=mat3(M)*n;vg=gi;gl_Position=PV*w;}`;
 const FS=`precision mediump float;varying vec3 vn,vw;varying float vg;uniform sampler2D D;uniform vec3 C[7];uniform vec3 L;
-void main(){vec3 n=normalize(vn);int g=int(vg+.5);vec3 c=C[0];
+void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;int g=int(vg+.5);vec3 c=C[0];
 for(int i=1;i<7;i++){if(i==g)c=C[i];}
 vec2 uv=vec2((vw.x-(${DX}.))/${DW}.,(${DY}.-vw.y)/${DH}.);
 if(vw.z>20.&&uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){vec4 d=texture2D(D,uv);c=mix(c,d.rgb,d.a*smoothstep(.15,.45,abs(n.z)));}
@@ -119,29 +123,30 @@ async function mount(canvas,opt){
 }
 
 /* tata letak label iS7 (mm, tampak depan, pusat body) */
+const LCDF='"VT323",ui-monospace,monospace',PX='#1c2a0c';
 const IS7={logo:'img/ls_electric.svg',items:[
-  {t:'rect',x:-33,y:40.4,w:66,h:44.6,r:3,c:'#cfd2cc'},
-  {t:'rect',x:-29.2,y:52,w:58.4,h:27,r:.6,c:'#b9d65a'},
-  {t:'text',s:'MON T/K N STP',x:-28.6,y:77.1,h:3,c:'#1c2a0c',wt:400,al:'left',ff:'"VT323",ui-monospace,monospace'},
-  {t:'text',s:'0.00Hz',x:28.6,y:77.1,h:3,c:'#1c2a0c',wt:400,al:'right',ff:'"VT323",ui-monospace,monospace'},
-  {t:'rect',x:-29.2,y:75.2,w:58.4,h:.35,c:'#1c2a0c'},
-  {t:'text',s:'0.00',x:20.5,y:70.2,h:9,c:'#1c2a0c',wt:400,al:'right',ff:'"VT323",ui-monospace,monospace'},
-  {t:'text',s:'Hz',x:21.6,y:69.2,h:3.6,c:'#1c2a0c',wt:400,al:'left',ff:'"VT323",ui-monospace,monospace'},
-  {t:'text',s:'0.0',x:20.5,y:62.6,h:7,c:'#1c2a0c',wt:400,al:'right',ff:'"VT323",ui-monospace,monospace'},
-  {t:'text',s:'A',x:22.2,y:61.8,h:3.6,c:'#1c2a0c',wt:400,al:'left',ff:'"VT323",ui-monospace,monospace'},
-  {t:'text',s:'0',x:20.5,y:56,h:7,c:'#1c2a0c',wt:400,al:'right',ff:'"VT323",ui-monospace,monospace'},
-  {t:'text',s:'V',x:22.2,y:55.2,h:3.6,c:'#1c2a0c',wt:400,al:'left',ff:'"VT323",ui-monospace,monospace'},
-  {t:'rect',x:-28.6,y:67.5,w:.9,h:5,c:'#1c2a0c'},
-  {t:'text',s:'D I G I T A L    L O A D E R',x:0,y:46.4,h:1.9,c:'#3d4145',wt:600},
-  {t:'logo',x:0,y:87.6,w:9.5,c:'#45494d'},
-  {t:'dpad',x:.5,y:16.5,r:11.2},
-  {t:'text',s:'ESC',x:-20.5,y:26.3,h:2.5,r:-24.3},
-  {t:'text',s:'PROG',x:21.5,y:27.3,h:2.1,r:24.3},{t:'text',s:'/ENT',x:21.9,y:25,h:2.1,r:24.3},
-  {t:'text',s:'MODE',x:-20.5,y:9.5,h:2.3,r:12.8},
-  {t:'text',s:'MULTI',x:21.5,y:9.5,h:2.3,r:-12.8},
-  {t:'text',s:'REV',x:-20.5,y:-9.6,h:2.6,r:-9.9,c:'#c8322b'},
-  {t:'text',s:'FWD',x:21.5,y:-9.6,h:2.6,r:9.9,c:'#1f8a4c'},
-  {t:'text',s:'STOP',x:.5,y:-9.4,h:2.4},{t:'text',s:'/RESET',x:.5,y:-12,h:2.2},
+  {t:'rect',x:-33,y:47,w:66,h:36,r:2.5,c:'#cfd2cc'},
+  {t:'rect',x:-29.2,y:50.35,w:58.4,h:28.2,r:.6,c:'#b9d65a'},
+  {t:'lcdtop',x:-28.6,y:76.7,h:3,c:PX,bg:'#b9d65a',ff:LCDF,parts:[['MON T/K '],['N',1],[' STP']]},
+  {t:'text',s:'0.00Hz',x:28.6,y:76.7,h:3,c:PX,wt:400,al:'right',ff:LCDF},
+  {t:'rect',x:-29.2,y:74.8,w:58.4,h:.35,c:PX},
+  {t:'rect',x:-28.6,y:67.6,w:.9,h:5,c:PX},
+  {t:'text',s:'0.00',x:20.5,y:70.1,h:9,c:PX,wt:400,al:'right',ff:LCDF},
+  {t:'text',s:'Hz',x:21.6,y:69.1,h:3.6,c:PX,wt:400,al:'left',ff:LCDF},
+  {t:'text',s:'0.0',x:20.5,y:62.6,h:7,c:PX,wt:400,al:'right',ff:LCDF},
+  {t:'text',s:'A',x:22.2,y:61.8,h:3.6,c:PX,wt:400,al:'left',ff:LCDF},
+  {t:'text',s:'0',x:20.5,y:55.9,h:7,c:PX,wt:400,al:'right',ff:LCDF},
+  {t:'text',s:'V',x:22.2,y:55.1,h:3.6,c:PX,wt:400,al:'left',ff:LCDF},
+  {t:'text',s:'D I G I T A L    L O A D E R',x:0,y:48.6,h:1.7,c:'#3d4145',wt:600},
+  {t:'logo',x:0,y:85.4,w:9.5,c:'#45494d'},
+  {t:'dpad',x:0,y:16.8,r:11.4},
+  {t:'text',s:'ESC',x:-21,y:27.1,h:2.5,r:-24.3},
+  {t:'text',s:'PROG',x:21,y:28.1,h:2.1,r:24.3},{t:'text',s:'/ENT',x:21.4,y:25.8,h:2.1,r:24.3},
+  {t:'text',s:'MODE',x:-20.7,y:9.5,h:2.3,r:12.8},
+  {t:'text',s:'MULTI',x:20.7,y:9.5,h:2.3,r:-12.8},
+  {t:'text',s:'REV',x:-21.3,y:-9.7,h:2.6,r:-9.9,c:'#c8322b'},
+  {t:'text',s:'FWD',x:21.3,y:-9.7,h:2.6,r:9.9,c:'#1f8a4c'},
+  {t:'text',s:'STOP',x:0,y:-9.4,h:2.4},{t:'text',s:'/RESET',x:0,y:-12,h:2.2},
   {t:'rect',x:-9.5,y:-44.2,w:19,h:8,r:.8,c:'#4a4f55'},
   {t:'text',s:'iS7',x:0,y:-40.2,h:6,c:'#ffffff',wt:600},
   {t:'rect',x:-9.5,y:-48,w:19,h:1.8,c:'#c8322b'},
